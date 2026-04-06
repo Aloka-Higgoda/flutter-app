@@ -70,6 +70,11 @@ class AuthRepositoryImpl implements AuthRepository {
     await _client.auth.signOut();
   }
 
+  @override
+  Future<void> resetPassword(String email) async {
+    await _client.auth.resetPasswordForEmail(email);
+  }
+
   Future<User> _fetchProfile(String userId, String email) async {
     try {
       final profile =

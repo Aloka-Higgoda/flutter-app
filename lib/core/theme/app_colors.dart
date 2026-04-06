@@ -84,4 +84,24 @@ class AppColors {
     end: Alignment.bottomCenter,
     colors: [Color(0xFF4F46E5), Color(0xFF6D28D9)],
   );
+
+  // ── Splash Screen ──
+  static const LinearGradient splashGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF7C3AED)],
+  );
+
+  static const LinearGradient splashButtonGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [Color(0xFFF472B6), Color(0xFFFB923C)],
+  );
+
+  // ── Auth Screen ──
+  static const LinearGradient authHeaderGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFF9333EA)],
+  );
 }

@@ -36,9 +36,12 @@ class _TasksScreenState extends State<TasksScreen> {
             builder: (_) => AlertDialog(
               backgroundColor: AppColors.surfaceContainerHigh,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20)),
-              title: const Text('🎉 Milestone Reached!',
-                  style: TextStyle(color: Colors.white)),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: const Text(
+                '🎉 Milestone Reached!',
+                style: TextStyle(color: Colors.white),
+              ),
               content: Text(
                 'Amazing job! You have reached a ${state.streakDays}-day streak 🌟\n\nKeep up the consistency to earn more rewards!',
                 style: const TextStyle(color: AppColors.onSurfaceVariant),
@@ -83,7 +86,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   child: Image.network(
                     _kTaskBgUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, _e) =>
+                    errorBuilder: (_, _, e) =>
                         Container(color: AppColors.surface),
                   ),
                 ),
@@ -91,9 +94,7 @@ class _TasksScreenState extends State<TasksScreen> {
               // ── 2. Subtle dark overlay for text readability ──
               if (hasBg)
                 Positioned.fill(
-                  child: Container(
-                    color: Colors.black.withValues(alpha: 0.40),
-                  ),
+                  child: Container(color: Colors.black.withValues(alpha: 0.40)),
                 ),
 
               // ── 3. Actual content ──
@@ -107,17 +108,21 @@ class _TasksScreenState extends State<TasksScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Daily Journey',
-                              style: AppTypography.headlineMedium.copyWith(
-                                  color: hasBg
-                                      ? Colors.white
-                                      : AppColors.primary)),
+                          Text(
+                            'Daily Journey',
+                            style: AppTypography.headlineMedium.copyWith(
+                              color: hasBg ? Colors.white : AppColors.primary,
+                            ),
+                          ),
                           const SizedBox(height: 4),
-                          Text('Complete all tasks to build your streak!',
-                              style: AppTypography.bodySmall.copyWith(
-                                  color: hasBg
-                                      ? Colors.white70
-                                      : AppColors.onSurfaceVariant)),
+                          Text(
+                            'Complete all tasks to build your streak!',
+                            style: AppTypography.bodySmall.copyWith(
+                              color: hasBg
+                                  ? Colors.white70
+                                  : AppColors.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -143,9 +148,10 @@ class _TasksScreenState extends State<TasksScreen> {
                                 'No tasks for today.\nCheck back tomorrow! 🌙',
                                 textAlign: TextAlign.center,
                                 style: AppTypography.bodyMedium.copyWith(
-                                    color: hasBg
-                                        ? Colors.white70
-                                        : AppColors.onSurfaceVariant),
+                                  color: hasBg
+                                      ? Colors.white70
+                                      : AppColors.onSurfaceVariant,
+                                ),
                               ),
                             )
                           : _TaskMap(
@@ -206,54 +212,78 @@ class _StatsBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Daily Progress',
-                        style: AppTypography.labelMedium
-                            .copyWith(color: AppColors.primaryFixedDim)),
+                    Text(
+                      'Daily Progress',
+                      style: AppTypography.labelMedium.copyWith(
+                        color: AppColors.primaryFixedDim,
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       completed == total && total > 0
                           ? 'All Done! 🎉'
                           : '$completed / $total tasks complete',
-                      style: AppTypography.titleSmall
-                          .copyWith(color: Colors.white),
+                      style: AppTypography.titleSmall.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(children: [
-                  const Icon(Icons.local_fire_department_rounded,
-                      color: Colors.amber, size: 18),
-                  const SizedBox(width: 4),
-                  Text('$streakDays',
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      color: Colors.amber,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$streakDays',
                       style: AppTypography.titleSmall.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800)),
-                ]),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(children: [
-                  const Icon(Icons.star_rounded,
-                      color: Colors.yellow, size: 18),
-                  const SizedBox(width: 4),
-                  Text('$totalXp XP',
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.star_rounded,
+                      color: Colors.yellow,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$totalXp XP',
                       style: AppTypography.titleSmall.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800)),
-                ]),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -279,17 +309,13 @@ class _StatsBanner extends StatelessWidget {
 
 enum _Lane { left, centre, right }
 
-const List<_Lane> _lanePattern = [
-  _Lane.left,
-  _Lane.centre,
-  _Lane.right,
-];
+const List<_Lane> _lanePattern = [_Lane.left, _Lane.centre, _Lane.right];
 
 double _laneXOf(double screenWidth, _Lane lane) => switch (lane) {
-      _Lane.left => screenWidth * 0.22,
-      _Lane.centre => screenWidth * 0.50,
-      _Lane.right => screenWidth * 0.78,
-    };
+  _Lane.left => screenWidth * 0.22,
+  _Lane.centre => screenWidth * 0.50,
+  _Lane.right => screenWidth * 0.78,
+};
 
 class _TaskMap extends StatelessWidget {
   final List<TaskEntity> tasks;
@@ -418,8 +444,7 @@ class _PathPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PathPainter old) =>
-      old.completedCount != completedCount;
+  bool shouldRepaint(_PathPainter old) => old.completedCount != completedCount;
 }
 
 // ─────────────────────────────────────────────
@@ -449,9 +474,10 @@ class _TaskNodeState extends State<_TaskNode>
       vsync: this,
       duration: const Duration(milliseconds: 950),
     );
-    _scale = Tween<double>(begin: 1.0, end: 1.10).animate(
-      CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
-    );
+    _scale = Tween<double>(
+      begin: 1.0,
+      end: 1.10,
+    ).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
     if (widget.status == _NodeStatus.active) {
       _pulse.repeat(reverse: true);
     }
@@ -475,20 +501,20 @@ class _TaskNodeState extends State<_TaskNode>
   }
 
   Color get _accent => switch (widget.task.type) {
-        'vocabulary' => AppColors.readingOrange,
-        'grammar' => AppColors.listeningPurple,
-        'writing' => AppColors.writingBlue,
-        'reading' => AppColors.readingOrange,
-        _ => AppColors.primary,
-      };
+    'vocabulary' => AppColors.readingOrange,
+    'grammar' => AppColors.listeningPurple,
+    'writing' => AppColors.writingBlue,
+    'reading' => AppColors.readingOrange,
+    _ => AppColors.primary,
+  };
 
   IconData get _icon => switch (widget.task.type) {
-        'vocabulary' => Icons.style_rounded,
-        'grammar' => Icons.rule_rounded,
-        'writing' => Icons.edit_rounded,
-        'reading' => Icons.menu_book_rounded,
-        _ => Icons.star_rounded,
-      };
+    'vocabulary' => Icons.style_rounded,
+    'grammar' => Icons.rule_rounded,
+    'writing' => Icons.edit_rounded,
+    'reading' => Icons.menu_book_rounded,
+    _ => Icons.star_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -499,41 +525,42 @@ class _TaskNodeState extends State<_TaskNode>
     final borderColor = isDone
         ? AppColors.onTertiaryContainer
         : isLocked
-            ? AppColors.outlineVariant
-            : _accent;
+        ? AppColors.outlineVariant
+        : _accent;
 
     final bgColor = isDone
         ? AppColors.onTertiaryContainer
         : isLocked
-            ? AppColors.surfaceContainerHigh
-            : _accent.withValues(alpha: 0.12);
+        ? AppColors.surfaceContainerHigh
+        : _accent.withValues(alpha: 0.12);
 
     Widget nodeContent = GestureDetector(
       onTap: isLocked
           ? () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text(
-                    '🔒 Complete the previous task first!',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
+              SnackBar(
+                content: const Text(
+                  '🔒 Complete the previous task first!',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
                   ),
-                  backgroundColor: AppColors.primary,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
                 ),
-              )
-          : () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => BlocProvider.value(
-                    value: context.read<TasksCubit>(),
-                    child: TaskActivityScreen(task: widget.task),
-                  ),
+                backgroundColor: AppColors.primary,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
+            )
+          : () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BlocProvider.value(
+                  value: context.read<TasksCubit>(),
+                  child: TaskActivityScreen(task: widget.task),
+                ),
+              ),
+            ),
       child: SizedBox(
         width: 90,
         child: Column(
@@ -575,8 +602,9 @@ class _TaskNodeState extends State<_TaskNode>
                   boxShadow: isDone
                       ? [
                           BoxShadow(
-                            color: AppColors.onTertiaryContainer
-                                .withValues(alpha: 0.3),
+                            color: AppColors.onTertiaryContainer.withValues(
+                              alpha: 0.3,
+                            ),
                             blurRadius: 14,
                           ),
                         ]
@@ -586,13 +614,13 @@ class _TaskNodeState extends State<_TaskNode>
                   isDone
                       ? Icons.check_rounded
                       : isLocked
-                          ? Icons.lock_rounded
-                          : _icon,
+                      ? Icons.lock_rounded
+                      : _icon,
                   color: isDone
                       ? Colors.white
                       : isLocked
-                          ? AppColors.onSurfaceVariant
-                          : _accent,
+                      ? AppColors.onSurfaceVariant
+                      : _accent,
                   size: 28,
                 ),
               ),
@@ -600,11 +628,8 @@ class _TaskNodeState extends State<_TaskNode>
             Text(
               widget.task.title,
               style: AppTypography.labelSmall.copyWith(
-                color: isLocked
-                    ? Colors.white70
-                    : Colors.white,
-                fontWeight:
-                    isActive ? FontWeight.w700 : FontWeight.w500,
+                color: isLocked ? Colors.white70 : Colors.white,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
               ),
               textAlign: TextAlign.center,
               maxLines: 2,

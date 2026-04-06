@@ -5,14 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_widgets.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/entities/profile.dart';
 import '../cubit/profile_cubit.dart';
 
-/// Profile & Grades screen — wired to ProfileCubit.
+/// Premium Profile & Grades screen — dark glassmorphic UI.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -30,25 +28,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: const Color(0xFF0F172A), // Dark Slate
       body: SafeArea(
         child: BlocBuilder<ProfileCubit, ProfileState>(
           builder: (context, state) {
             if (state is ProfileLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(
+                child: CircularProgressIndicator(color: Color(0xFFF472B6)),
+              );
             }
             if (state is ProfileError) {
               return Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Failed to load profile',
-                        style: AppTypography.bodyMedium),
+                    Text(
+                      'Failed to load profile',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFF472B6),
+                      ),
                       onPressed: () =>
                           context.read<ProfileCubit>().loadProfile(),
-                      child: const Text('Retry'),
+                      child: const Text(
+                        'Retry',
+                        style: TextStyle(color: Colors.white),
+                      ),
                     ),
                   ],
                 ),
@@ -71,7 +81,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          // Header
+          // ── Header (Glowing Avatar) ──
           Center(
             child: Column(
               children: [
@@ -79,18 +89,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   alignment: Alignment.bottomRight,
                   children: [
                     Container(
-                      width: 80,
-                      height: 80,
+                      width: 100,
+                      height: 100,
                       decoration: BoxDecoration(
                         gradient: p.avatarUrl == null
-                            ? AppColors.primaryGradient
+                            ? const LinearGradient(
+                                colors: [Color(0xFF4F46E5), Color(0xFFF472B6)],
+                              )
                             : null,
-                        color: AppColors.surfaceContainerHigh,
+                        color: Colors.white.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF7C3AED,
+                            ).withValues(alpha: 0.4),
+                            blurRadius: 30,
+                            spreadRadius: 2,
+                          ),
+                        ],
                         image: p.avatarUrl != null
                             ? DecorationImage(
                                 image: p.avatarUrl!.startsWith('http')
-                                    ? NetworkImage(p.avatarUrl!) as ImageProvider
+                                    ? NetworkImage(p.avatarUrl!)
+                                          as ImageProvider
                                     : FileImage(File(p.avatarUrl!)),
                                 fit: BoxFit.cover,
                               )
@@ -99,16 +121,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: p.avatarUrl == null
                           ? Center(
                               child: Text(
-                                  p.userName.isNotEmpty
-                                      ? p.userName
+                                p.userName.isNotEmpty
+                                    ? p.userName
                                           .split(' ')
                                           .map((w) => w.isNotEmpty ? w[0] : '')
                                           .take(2)
                                           .join()
                                           .toUpperCase()
-                                      : '?',
-                                  style: AppTypography.headlineSmall
-                                      .copyWith(color: Colors.white)),
+                                    : '?',
+                                style: AppTypography.headlineMedium.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             )
                           : null,
                     ),
@@ -119,203 +144,312 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onTap: () async {
                           final picker = ImagePicker();
                           final image = await picker.pickImage(
-                              source: ImageSource.gallery);
+                            source: ImageSource.gallery,
+                          );
                           if (image != null && mounted) {
                             if (context.mounted) {
-                              context
-                                  .read<ProfileCubit>()
-                                  .updateProfile(avatarPath: image.path);
+                              context.read<ProfileCubit>().updateProfile(
+                                avatarPath: image.path,
+                              );
                             }
                           }
                         },
                         child: Container(
-                          padding: const EdgeInsets.all(6),
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppColors.primary,
+                            color: const Color(0xFF2DD4BF),
                             shape: BoxShape.circle,
-                            border:
-                                Border.all(color: AppColors.surface, width: 2),
+                            border: Border.all(
+                              color: const Color(0xFF0F172A),
+                              width: 3,
+                            ),
                           ),
-                          child: const Icon(Icons.camera_alt_rounded,
-                              size: 14, color: Colors.white),
+                          child: const Icon(
+                            Icons.camera_alt_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(p.userName, style: AppTypography.titleLarge),
+                    Text(
+                      p.userName,
+                      style: AppTypography.headlineSmall.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     IconButton(
-                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
                       padding: EdgeInsets.zero,
                       onPressed: () {
-                        final controller =
-                            TextEditingController(text: p.userName);
+                        final controller = TextEditingController(
+                          text: p.userName,
+                        );
                         showDialog(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            backgroundColor: AppColors.surfaceContainerHigh,
-                            title: const Text('Edit Username',
-                                style: TextStyle(color: Colors.white)),
+                            backgroundColor: const Color(0xFF1E1B4B),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            title: const Text(
+                              'Edit Username',
+                              style: TextStyle(color: Colors.white),
+                            ),
                             content: TextField(
                               controller: controller,
                               style: const TextStyle(color: Colors.white),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText: 'New Username',
                                 hintStyle: TextStyle(
-                                    color: AppColors.onSurfaceVariant),
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                ),
+                                filled: true,
+                                fillColor: Colors.white.withValues(alpha: 0.05),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
                               ),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx),
-                                child: const Text('Cancel'),
+                                child: Text(
+                                  'Cancel',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                  ),
+                                ),
                               ),
-                              TextButton(
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF7C3AED),
+                                ),
                                 onPressed: () {
                                   if (controller.text.trim().isNotEmpty) {
                                     context.read<ProfileCubit>().updateProfile(
-                                        name: controller.text.trim());
+                                      name: controller.text.trim(),
+                                    );
                                   }
                                   Navigator.pop(ctx);
                                 },
-                                child: const Text('Save'),
+                                child: const Text(
+                                  'Save',
+                                  style: TextStyle(color: Colors.white),
+                                ),
                               ),
                             ],
                           ),
                         );
                       },
-                      icon: const Icon(Icons.edit_rounded,
-                          color: AppColors.outline, size: 18),
+                      icon: Icon(
+                        Icons.edit_rounded,
+                        color: Colors.white.withValues(alpha: 0.5),
+                        size: 20,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    horizontal: 16,
+                    vertical: 6,
                   ),
-                  child: Text('Level ${p.level}',
-                      style: AppTypography.labelMedium
-                          .copyWith(color: AppColors.primary)),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2DD4BF).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFF2DD4BF).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    'Level ${p.level}',
+                    style: AppTypography.labelMedium.copyWith(
+                      color: const Color(0xFF2DD4BF),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          // Stats
+          const SizedBox(height: 32),
+
+          // ── Stats Row ──
           Row(
             children: [
-              _stat(Icons.local_fire_department_rounded,
-                  '${p.streakDays}', 'Day Streak', AppColors.secondary),
-              const SizedBox(width: 12),
-              _stat(Icons.star_rounded, '${p.totalXp}', 'Total XP',
-                  AppColors.onTertiaryContainer),
+              _stat(
+                Icons.local_fire_department_rounded,
+                '${p.streakDays}',
+                'Day Streak',
+                const Color(0xFFFB923C),
+              ),
+              const SizedBox(width: 16),
+              _stat(
+                Icons.star_rounded,
+                '${p.totalXp}',
+                'Total XP',
+                const Color(0xFFA78BFA),
+              ),
             ],
           ),
           const SizedBox(height: 32),
-          // Achievements
+
+          // ── Achievements ──
           if (p.achievements.isNotEmpty) ...[
-            Text('Achievements',
-                style: AppTypography.titleLarge
-                    .copyWith(color: AppColors.primary)),
+            Text(
+              'Achievements',
+              style: AppTypography.titleLarge.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 16),
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
               childAspectRatio: 0.9,
               children: p.achievements.map((a) => _achievementCard(a)).toList(),
             ),
             const SizedBox(height: 32),
           ],
-          // Skills
-          Text('Skill Proficiency',
-              style: AppTypography.titleLarge
-                  .copyWith(color: AppColors.primary)),
+
+          // ── Skills ──
+          Text(
+            'Skill Proficiency',
+            style: AppTypography.titleLarge.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 16),
-          _skillBar('Reading', p.skills.reading, AppColors.readingOrange),
+          _skillBar('Reading', p.skills.reading, const Color(0xFFFB923C)),
           const SizedBox(height: 14),
-          _skillBar('Writing', p.skills.writing, AppColors.writingBlue),
+          _skillBar('Writing', p.skills.writing, const Color(0xFF60A5FA)),
           const SizedBox(height: 14),
-          _skillBar('Speaking', p.skills.speaking, AppColors.speakingTeal),
+          _skillBar('Speaking', p.skills.speaking, const Color(0xFF2DD4BF)),
           const SizedBox(height: 14),
-          _skillBar(
-              'Listening', p.skills.listening, AppColors.listeningPurple),
+          _skillBar('Listening', p.skills.listening, const Color(0xFFA78BFA)),
           const SizedBox(height: 32),
-          // Strategy
+
+          // ── Next Step Strategy ──
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color:
-                  AppColors.onTertiaryContainer.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(14),
+              color: const Color(0xFFF472B6).withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: const Color(0xFFF472B6).withValues(alpha: 0.3),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFF472B6).withValues(alpha: 0.1),
+                  blurRadius: 20,
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.lightbulb_rounded,
-                        color: AppColors.onTertiaryContainer, size: 20),
-                    const SizedBox(width: 8),
-                    Text('Next Step Strategy',
-                        style: AppTypography.titleSmall.copyWith(
-                            color: AppColors.onTertiaryContainer)),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF472B6),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.lightbulb_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Next Step Strategy',
+                      style: AppTypography.titleMedium.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(p.nextStepStrategy,
-                    style:
-                        AppTypography.bodySmall.copyWith(height: 1.6)),
+                const SizedBox(height: 16),
+                Text(
+                  p.nextStepStrategy,
+                  style: AppTypography.bodyMedium.copyWith(
+                    height: 1.6,
+                    color: Colors.white70,
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 32),
-          // Assignments
+
+          // ── Assignments ──
           if (p.recentAssignments.isNotEmpty) ...[
-            Text('Recent Assignments',
-                style: AppTypography.titleLarge
-                    .copyWith(color: AppColors.primary)),
+            Text(
+              'Recent Assignments',
+              style: AppTypography.titleLarge.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 16),
             ...p.recentAssignments.map((a) => _assignmentTile(a)),
             const SizedBox(height: 32),
           ],
-          // Sign Out
+
+          // ── Sign Out ──
           BlocListener<AuthCubit, AuthState>(
             listener: (context, state) {
               if (state is AuthUnauthenticated) {
-                context.go('/welcome');
+                context.go('/splash');
               }
             },
             child: SizedBox(
               width: double.infinity,
+              height: 56,
               child: OutlinedButton.icon(
                 onPressed: () => context.read<AuthCubit>().signOut(),
                 icon: const Icon(Icons.logout_rounded),
-                label: const Text('Sign Out'),
+                label: const Text(
+                  'Sign Out',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error,
+                  foregroundColor: const Color(0xFFEF4444), // vibrant red
                   side: BorderSide(
-                      color: AppColors.error.withValues(alpha: 0.3)),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                    color: const Color(0xFFEF4444).withValues(alpha: 0.5),
+                    width: 1.5,
+                  ),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 100), // padding for bottom nav
         ],
       ),
     );
@@ -324,28 +458,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _stat(IconData icon, String val, String label, Color c) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(12),
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                  color: c.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10)),
-              child: Icon(icon, color: c, size: 20),
+                color: c.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: c, size: 24),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(val,
-                    style: AppTypography.titleMedium
-                        .copyWith(fontWeight: FontWeight.w700)),
-                Text(label, style: AppTypography.labelSmall),
+                Text(
+                  val,
+                  style: AppTypography.titleLarge.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: AppTypography.labelMedium.copyWith(
+                    color: Colors.white70,
+                  ),
+                ),
               ],
             ),
           ],
@@ -356,28 +501,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _skillBar(String name, double value, Color c) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(name, style: AppTypography.titleSmall),
-              Text('${(value * 100).round()}%',
-                  style: AppTypography.labelLarge
-                      .copyWith(color: c, fontWeight: FontWeight.w700)),
+              Text(
+                name,
+                style: AppTypography.titleMedium.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                '${(value * 100).round()}%',
+                style: AppTypography.titleMedium.copyWith(
+                  color: c,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 10),
-          AppProgressBar(
-            progress: value,
-            height: 8,
-            fillGradient:
-                LinearGradient(colors: [c, c.withValues(alpha: 0.5)]),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: value,
+              minHeight: 8,
+              backgroundColor: Colors.white.withValues(alpha: 0.1),
+              valueColor: AlwaysStoppedAnimation<Color>(c),
+            ),
           ),
         ],
       ),
@@ -386,12 +545,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _assignmentTile(AssignmentResult a) {
     final pct = (a.score * 100).round();
+    final c = pct >= 80
+        ? const Color(0xFF10B981)
+        : pct >= 60
+        ? const Color(0xFF3B82F6)
+        : const Color(0xFFF59E0B);
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
       child: Row(
         children: [
@@ -399,35 +564,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(a.title, style: AppTypography.titleSmall),
-                const SizedBox(height: 2),
-                Text(a.date,
-                    style: AppTypography.labelSmall
-                        .copyWith(color: AppColors.outline)),
+                Text(
+                  a.title,
+                  style: AppTypography.titleMedium.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  a.date,
+                  style: AppTypography.labelMedium.copyWith(
+                    color: Colors.white54,
+                  ),
+                ),
               ],
             ),
           ),
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: pct >= 80
-                  ? AppColors.onTertiaryContainer
-                      .withValues(alpha: 0.1)
-                  : pct >= 60
-                      ? AppColors.writingBlue.withValues(alpha: 0.1)
-                      : AppColors.readingOrange.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+              color: c.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               '$pct%',
-              style: AppTypography.labelMedium.copyWith(
-                color: pct >= 80
-                    ? AppColors.onTertiaryContainer
-                    : pct >= 60
-                        ? AppColors.writingBlue
-                        : AppColors.readingOrange,
-                fontWeight: FontWeight.w700,
+              style: AppTypography.titleMedium.copyWith(
+                color: c,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -438,57 +602,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _achievementCard(Achievement a) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: a.isUnlocked
-            ? AppColors.surfaceContainerLowest
-            : AppColors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(16),
+            ? const Color(0xFF4F46E5).withValues(alpha: 0.1)
+            : Colors.white.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: a.isUnlocked
-              ? AppColors.primary.withValues(alpha: 0.3)
-              : Colors.transparent,
-          width: 2,
+              ? const Color(0xFF4F46E5).withValues(alpha: 0.5)
+              : Colors.white.withValues(alpha: 0.05),
+          width: 1.5,
         ),
+        boxShadow: a.isUnlocked
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF4F46E5).withValues(alpha: 0.2),
+                  blurRadius: 20,
+                ),
+              ]
+            : null,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: a.isUnlocked
-                  ? AppColors.primary.withValues(alpha: 0.1)
-                  : AppColors.onSurfaceVariant.withValues(alpha: 0.1),
+                  ? const Color(0xFF4F46E5).withValues(alpha: 0.2)
+                  : Colors.white.withValues(alpha: 0.05),
               shape: BoxShape.circle,
             ),
             child: Text(
               a.iconUrl,
               style: TextStyle(
-                  fontSize: 28,
-                  color: a.isUnlocked ? null : AppColors.onSurfaceVariant),
+                fontSize: 32,
+                color: a.isUnlocked ? null : Colors.white24,
+              ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Text(
             a.title,
             style: AppTypography.titleSmall.copyWith(
-              color: a.isUnlocked
-                  ? AppColors.onSurface
-                  : AppColors.onSurfaceVariant,
+              color: a.isUnlocked ? Colors.white : Colors.white54,
+              fontWeight: FontWeight.bold,
             ),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Expanded(
             child: Text(
               a.description,
-              style: AppTypography.labelSmall.copyWith(
-                color: a.isUnlocked
-                    ? AppColors.onSurfaceVariant
-                    : AppColors.outline,
+              style: AppTypography.bodySmall.copyWith(
+                color: a.isUnlocked ? Colors.white70 : Colors.white38,
+                height: 1.4,
               ),
               textAlign: TextAlign.center,
               maxLines: 2,

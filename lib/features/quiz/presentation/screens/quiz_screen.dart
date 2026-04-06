@@ -117,7 +117,7 @@ class _QuizView extends StatelessWidget {
                     children: [
                       Text(
                           q.type == 'speaking'
-                              ? 'Listen and repeat the phrase clearly.'
+                              ? 'Speak the phrase clearly.'
                               : q.type == 'writing'
                                   ? 'Write your answer below.'
                                   : 'Select the correct answer.',

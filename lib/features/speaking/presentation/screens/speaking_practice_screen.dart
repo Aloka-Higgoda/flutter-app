@@ -104,7 +104,7 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen>
       localeId: 'de_DE',
       listenFor: const Duration(seconds: 7),
       pauseFor: const Duration(seconds: 2),
-      partialResults: true,
+      listenOptions: SpeechListenOptions(partialResults: true),
     );
   }
 

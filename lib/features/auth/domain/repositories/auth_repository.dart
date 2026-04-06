@@ -13,5 +13,6 @@ abstract class AuthRepository {
     required String email,
     required String password,
   });
+  Future<void> resetPassword(String email);
   Future<void> signOut();
 }

@@ -18,6 +18,13 @@ class AuthInitial extends AuthState {}
 
 class AuthLoading extends AuthState {}
 
+class AuthMessage extends AuthState {
+  final String message;
+  const AuthMessage(this.message);
+  @override
+  List<Object?> get props => [message];
+}
+
 class AuthAuthenticated extends AuthState {
   final User user;
   const AuthAuthenticated(this.user);
@@ -84,6 +91,19 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (e) {
       emit(AuthError(_cleanError(e.toString())));
     }
+  }
+
+  Future<void> resetPassword(String email) async {
+    emit(AuthLoading());
+    try {
+      await _repository.resetPassword(email);
+      emit(const AuthMessage('Password reset email sent. Please check your inbox.'));
+    } catch (e) {
+      emit(AuthError(_cleanError(e.toString())));
+    }
+    // We should revert back to unauthenticated so the form reappears
+    // instead of staying loading or forever message
+    emit(AuthUnauthenticated());
   }
 
   Future<void> signOut() async {

@@ -23,11 +23,23 @@ class TaskActivityScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (task.type) {
-      'vocabulary' => _VocabularyView(task: task, onComplete: () => _completeTask(context)),
-      'grammar' => _GrammarView(task: task, onComplete: () => _completeTask(context)),
-      'speaking' => _SpeakingView(task: task, onComplete: () => _completeTask(context)),
+      'vocabulary' => _VocabularyView(
+        task: task,
+        onComplete: () => _completeTask(context),
+      ),
+      'grammar' => _GrammarView(
+        task: task,
+        onComplete: () => _completeTask(context),
+      ),
+      'speaking' => _SpeakingView(
+        task: task,
+        onComplete: () => _completeTask(context),
+      ),
       // Reading and Writing are configured as multi-choice quizzes in our DB seed
-      'reading' || 'writing' || 'practice' => _PracticeView(task: task, onComplete: () => _completeTask(context)),
+      'reading' || 'writing' || 'practice' => _PracticeView(
+        task: task,
+        onComplete: () => _completeTask(context),
+      ),
       _ => _PracticeView(task: task, onComplete: () => _completeTask(context)),
     };
   }
@@ -52,8 +64,7 @@ class _VocabularyViewState extends State<_VocabularyView> {
   int _learnedCount = 0;
 
   List<Map<String, dynamic>> get _words =>
-      (widget.task.content['words'] as List?)
-          ?.cast<Map<String, dynamic>>() ??
+      (widget.task.content['words'] as List?)?.cast<Map<String, dynamic>>() ??
       [];
 
   @override
@@ -66,9 +77,10 @@ class _VocabularyViewState extends State<_VocabularyView> {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(widget.task.title,
-            style: AppTypography.titleMedium
-                .copyWith(color: AppColors.primary)),
+        title: Text(
+          widget.task.title,
+          style: AppTypography.titleMedium.copyWith(color: AppColors.primary),
+        ),
       ),
       body: finished ? _finishView() : _cardView(),
     );
@@ -82,40 +94,38 @@ class _VocabularyViewState extends State<_VocabularyView> {
           value: (_currentCard + 1) / _words.length,
           minHeight: 4,
           backgroundColor: AppColors.surfaceContainerHigh,
-          valueColor:
-              const AlwaysStoppedAnimation(AppColors.readingOrange),
+          valueColor: const AlwaysStoppedAnimation(AppColors.readingOrange),
         ),
         Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
-              'Card ${_currentCard + 1} of ${_words.length}',
-              style: AppTypography.labelSmall),
+            'Card ${_currentCard + 1} of ${_words.length}',
+            style: AppTypography.labelSmall,
+          ),
         ),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: GestureDetector(
-              onTap: () =>
-                  setState(() => _showTranslation = !_showTranslation),
+              onTap: () => setState(() => _showTranslation = !_showTranslation),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOut,
                 width: double.infinity,
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(
-                  gradient: _showTranslation
-                      ? AppColors.primaryGradient
-                      : null,
+                  gradient: _showTranslation ? AppColors.primaryGradient : null,
                   color: _showTranslation
                       ? null
                       : AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: (_showTranslation
-                              ? AppColors.primary
-                              : AppColors.onSurface)
-                          .withValues(alpha: 0.1),
+                      color:
+                          (_showTranslation
+                                  ? AppColors.primary
+                                  : AppColors.onSurface)
+                              .withValues(alpha: 0.1),
                       blurRadius: 24,
                       offset: const Offset(0, 8),
                     ),
@@ -135,13 +145,15 @@ class _VocabularyViewState extends State<_VocabularyView> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
-                    Text(word['hint'] ?? '',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: _showTranslation
-                              ? Colors.white70
-                              : AppColors.onSurfaceVariant,
-                          fontStyle: FontStyle.italic,
-                        )),
+                    Text(
+                      word['hint'] ?? '',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: _showTranslation
+                            ? Colors.white70
+                            : AppColors.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
                     const SizedBox(height: 24),
                     if (_showTranslation) ...[
                       Container(
@@ -150,10 +162,13 @@ class _VocabularyViewState extends State<_VocabularyView> {
                         color: Colors.white.withValues(alpha: 0.3),
                       ),
                       const SizedBox(height: 24),
-                      Text(word['en'] ?? '',
-                          style: AppTypography.titleLarge
-                              .copyWith(color: Colors.white),
-                          textAlign: TextAlign.center),
+                      Text(
+                        word['en'] ?? '',
+                        style: AppTypography.titleLarge.copyWith(
+                          color: Colors.white,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                       const SizedBox(height: 16),
                       Container(
                         padding: const EdgeInsets.all(14),
@@ -161,23 +176,32 @@ class _VocabularyViewState extends State<_VocabularyView> {
                           color: Colors.white.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Text('"${word['example'] ?? ''}"',
-                            style: AppTypography.bodySmall.copyWith(
-                                color: Colors.white, height: 1.5),
-                            textAlign: TextAlign.center),
+                        child: Text(
+                          '"${word['example'] ?? ''}"',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: Colors.white,
+                            height: 1.5,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ] else ...[
                       const SizedBox(height: 24),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(99),
                         ),
-                        child: Text('Tap to reveal translation',
-                            style: AppTypography.labelSmall
-                                .copyWith(color: AppColors.primary)),
+                        child: Text(
+                          'Tap to reveal translation',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ),
                     ],
                   ],
@@ -197,7 +221,8 @@ class _VocabularyViewState extends State<_VocabularyView> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     child: const Text('Skip'),
                   ),
@@ -215,7 +240,8 @@ class _VocabularyViewState extends State<_VocabularyView> {
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
@@ -247,23 +273,27 @@ class _VocabularyViewState extends State<_VocabularyView> {
               gradient: AppColors.progressGradient,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.star_rounded,
-                color: Colors.white, size: 36),
+            child: const Icon(
+              Icons.star_rounded,
+              color: Colors.white,
+              size: 36,
+            ),
           ),
           const SizedBox(height: 24),
-          Text('Vocabulary Practiced! 🎉',
-              style: AppTypography.headlineSmall),
+          Text('Vocabulary Practiced! 🎉', style: AppTypography.headlineSmall),
           const SizedBox(height: 8),
-          Text('$_learnedCount of ${_words.length} words learned',
-              style: AppTypography.bodyMedium
-                  .copyWith(color: AppColors.onSurfaceVariant)),
+          Text(
+            '$_learnedCount of ${_words.length} words learned',
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: 32),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: widget.onComplete,
-              child:
-                  Text('Complete Task (+${widget.task.xpReward} XP)'),
+              child: Text('Complete Task (+${widget.task.xpReward} XP)'),
             ),
           ),
         ],
@@ -305,7 +335,7 @@ class _GrammarViewState extends State<_GrammarView> {
         body: const Center(child: Text('No content found for task.')),
       );
     }
-    
+
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -313,9 +343,10 @@ class _GrammarViewState extends State<_GrammarView> {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(widget.task.title,
-            style: AppTypography.titleMedium
-                .copyWith(color: AppColors.primary)),
+        title: Text(
+          widget.task.title,
+          style: AppTypography.titleMedium.copyWith(color: AppColors.primary),
+        ),
       ),
       body: _showExercises ? _exerciseView() : _explanationView(),
     );
@@ -337,12 +368,12 @@ class _GrammarViewState extends State<_GrammarView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.rule_rounded,
-                    color: Colors.white, size: 28),
+                const Icon(Icons.rule_rounded, color: Colors.white, size: 28),
                 const SizedBox(height: 12),
-                Text(_content['rule'] ?? 'Grammar Rule',
-                    style: AppTypography.titleLarge
-                        .copyWith(color: Colors.white)),
+                Text(
+                  _content['rule'] ?? 'Grammar Rule',
+                  style: AppTypography.titleLarge.copyWith(color: Colors.white),
+                ),
               ],
             ),
           ),
@@ -354,49 +385,60 @@ class _GrammarViewState extends State<_GrammarView> {
               color: AppColors.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(_content['explanation'] ?? '',
-                style: AppTypography.bodyMedium
-                    .copyWith(height: 1.8)),
+            child: Text(
+              _content['explanation'] ?? '',
+              style: AppTypography.bodyMedium.copyWith(height: 1.8),
+            ),
           ),
           const SizedBox(height: 24),
           if (_examples.isNotEmpty) ...[
-            Text('Examples',
-                style: AppTypography.titleMedium
-                    .copyWith(color: AppColors.primary)),
+            Text(
+              'Examples',
+              style: AppTypography.titleMedium.copyWith(
+                color: AppColors.primary,
+              ),
+            ),
             const SizedBox(height: 12),
-            ..._examples.map((ex) => Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.writingBlue.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                        color: AppColors.writingBlue.withValues(alpha: 0.12)),
+            ..._examples.map(
+              (ex) => Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.writingBlue.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.writingBlue.withValues(alpha: 0.12),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(ex['de'] ?? '',
-                          style: AppTypography.titleSmall
-                              .copyWith(color: AppColors.writingBlue)),
-                      const SizedBox(height: 4),
-                      Text(ex['en'] ?? '',
-                          style: AppTypography.bodySmall
-                              .copyWith(color: AppColors.onSurfaceVariant)),
-                    ],
-                  ),
-                )),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ex['de'] ?? '',
+                      style: AppTypography.titleSmall.copyWith(
+                        color: AppColors.writingBlue,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      ex['en'] ?? '',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
           const SizedBox(height: 32),
           if (_exercises.isNotEmpty)
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () =>
-                    setState(() => _showExercises = true),
+                onPressed: () => setState(() => _showExercises = true),
                 icon: const Icon(Icons.quiz_rounded, size: 18),
-                label: Text(
-                    'Practice Exercises (${_exercises.length})'),
+                label: Text('Practice Exercises (${_exercises.length})'),
               ),
             )
           else
@@ -404,8 +446,7 @@ class _GrammarViewState extends State<_GrammarView> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: widget.onComplete,
-                child: Text(
-                    'Complete Task (+${widget.task.xpReward} XP)'),
+                child: Text('Complete Task (+${widget.task.xpReward} XP)'),
               ),
             ),
           const SizedBox(height: 24),
@@ -420,8 +461,7 @@ class _GrammarViewState extends State<_GrammarView> {
     }
 
     final ex = _exercises[_exerciseIndex];
-    final options =
-        (ex['options'] as List?)?.cast<String>() ?? [];
+    final options = (ex['options'] as List?)?.cast<String>() ?? [];
     final correct = ex['answer'];
 
     return Column(
@@ -430,8 +470,7 @@ class _GrammarViewState extends State<_GrammarView> {
           value: (_exerciseIndex + 1) / _exercises.length,
           minHeight: 4,
           backgroundColor: AppColors.surfaceContainerHigh,
-          valueColor:
-              const AlwaysStoppedAnimation(AppColors.listeningPurple),
+          valueColor: const AlwaysStoppedAnimation(AppColors.listeningPurple),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -439,8 +478,9 @@ class _GrammarViewState extends State<_GrammarView> {
             child: Column(
               children: [
                 Text(
-                    'Exercise ${_exerciseIndex + 1} of ${_exercises.length}',
-                    style: AppTypography.labelSmall),
+                  'Exercise ${_exerciseIndex + 1} of ${_exercises.length}',
+                  style: AppTypography.labelSmall,
+                ),
                 const SizedBox(height: 24),
                 Container(
                   width: double.infinity,
@@ -449,56 +489,59 @@ class _GrammarViewState extends State<_GrammarView> {
                     color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Text(ex['prompt'] ?? '',
-                      style: AppTypography.titleMedium
-                          .copyWith(height: 1.5),
-                      textAlign: TextAlign.center),
+                  child: Text(
+                    ex['prompt'] ?? '',
+                    style: AppTypography.titleMedium.copyWith(height: 1.5),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 const SizedBox(height: 24),
-                ...options.map((o) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: _selected == null
-                              ? () {
-                                  setState(() {
-                                    _selected = o;
-                                    if (o == correct) _correctCount++;
-                                  });
-                                }
-                              : null,
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.all(16),
-                            side: BorderSide(
-                              color: _selected == o
-                                  ? (o == correct
+                ...options.map(
+                  (o) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _selected == null
+                            ? () {
+                                setState(() {
+                                  _selected = o;
+                                  if (o == correct) _correctCount++;
+                                });
+                              }
+                            : null,
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.all(16),
+                          side: BorderSide(
+                            color: _selected == o
+                                ? (o == correct
                                       ? AppColors.onTertiaryContainer
                                       : AppColors.error)
-                                  : (_selected != null && o == correct)
-                                      ? AppColors.onTertiaryContainer
-                                      : AppColors.outlineVariant,
-                              width: (_selected == o ||
-                                      (_selected != null &&
-                                          o == correct))
-                                  ? 2
-                                  : 1,
-                            ),
-                            backgroundColor: _selected == o
-                                ? (o == correct
-                                    ? AppColors.onTertiaryContainer
-                                        .withValues(alpha: 0.08)
-                                    : AppColors.error
-                                        .withValues(alpha: 0.08))
-                                : null,
-                            shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(12)),
+                                : (_selected != null && o == correct)
+                                ? AppColors.onTertiaryContainer
+                                : AppColors.outlineVariant,
+                            width:
+                                (_selected == o ||
+                                    (_selected != null && o == correct))
+                                ? 2
+                                : 1,
                           ),
-                          child: Text(o),
+                          backgroundColor: _selected == o
+                              ? (o == correct
+                                    ? AppColors.onTertiaryContainer.withValues(
+                                        alpha: 0.08,
+                                      )
+                                    : AppColors.error.withValues(alpha: 0.08))
+                              : null,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
+                        child: Text(o),
                       ),
-                    )),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -517,9 +560,11 @@ class _GrammarViewState extends State<_GrammarView> {
                         });
                       }
                     : null,
-                child: Text(_exerciseIndex < _exercises.length - 1
-                    ? 'Next Exercise'
-                    : 'See Results'),
+                child: Text(
+                  _exerciseIndex < _exercises.length - 1
+                      ? 'Next Exercise'
+                      : 'See Results',
+                ),
               ),
             ),
           ),
@@ -543,21 +588,21 @@ class _GrammarViewState extends State<_GrammarView> {
             ),
             child: Center(
               child: Text(
-                  '$_correctCount/${_exercises.length}',
-                  style: AppTypography.headlineSmall
-                      .copyWith(color: Colors.white)),
+                '$_correctCount/${_exercises.length}',
+                style: AppTypography.headlineSmall.copyWith(
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 24),
-          Text('Task Complete!',
-              style: AppTypography.titleLarge),
+          Text('Task Complete!', style: AppTypography.titleLarge),
           const SizedBox(height: 32),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: widget.onComplete,
-              child: Text(
-                  'Mark Done (+${widget.task.xpReward} XP)'),
+              child: Text('Mark Done (+${widget.task.xpReward} XP)'),
             ),
           ),
         ],
@@ -597,7 +642,7 @@ class _PracticeViewState extends State<_PracticeView> {
         body: const Center(child: Text('No content found for task.')),
       );
     }
-    
+
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -605,13 +650,12 @@ class _PracticeViewState extends State<_PracticeView> {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(widget.task.title,
-            style: AppTypography.titleMedium
-                .copyWith(color: AppColors.primary)),
+        title: Text(
+          widget.task.title,
+          style: AppTypography.titleMedium.copyWith(color: AppColors.primary),
+        ),
       ),
-      body: _qIndex >= _questions.length
-          ? _resultView()
-          : _questionView(),
+      body: _qIndex >= _questions.length ? _resultView() : _questionView(),
     );
   }
 
@@ -636,8 +680,10 @@ class _PracticeViewState extends State<_PracticeView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
-                  child: Text('${_qIndex + 1} of ${_questions.length}',
-                      style: AppTypography.labelSmall),
+                  child: Text(
+                    '${_qIndex + 1} of ${_questions.length}',
+                    style: AppTypography.labelSmall,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -664,7 +710,7 @@ class _PracticeViewState extends State<_PracticeView> {
                           ),
                         );
                       },
-                      errorBuilder: (_, __, _e) => Container(
+                      errorBuilder: (_, _, e) => Container(
                         width: double.infinity,
                         height: 120,
                         decoration: BoxDecoration(
@@ -672,18 +718,24 @@ class _PracticeViewState extends State<_PracticeView> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: const Center(
-                          child: Icon(Icons.broken_image_rounded,
-                              size: 40, color: AppColors.onSurfaceVariant),
+                          child: Icon(
+                            Icons.broken_image_rounded,
+                            size: 40,
+                            color: AppColors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Center(
-                    child: Text('Look at the picture carefully',
-                        style: AppTypography.labelSmall
-                            .copyWith(color: AppColors.onSurfaceVariant,
-                            fontStyle: FontStyle.italic)),
+                    child: Text(
+                      'Look at the picture carefully',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -696,71 +748,77 @@ class _PracticeViewState extends State<_PracticeView> {
                     color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                        color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+                      color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                    ),
                   ),
-                  child: Text(q['prompt'] ?? '',
-                      style: AppTypography.titleMedium.copyWith(height: 1.5),
-                      textAlign: TextAlign.center),
+                  child: Text(
+                    q['prompt'] ?? '',
+                    style: AppTypography.titleMedium.copyWith(height: 1.5),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 const SizedBox(height: 20),
 
                 // ── Answer Options ──
-                ...options.map((o) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: _selected == null
-                              ? () {
-                                  setState(() {
-                                    _selected = o;
-                                    if (o == correct) _score++;
-                                  });
-                                }
-                              : null,
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.all(16),
-                            side: BorderSide(
-                              color: _selected == o
-                                  ? (o == correct
+                ...options.map(
+                  (o) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _selected == null
+                            ? () {
+                                setState(() {
+                                  _selected = o;
+                                  if (o == correct) _score++;
+                                });
+                              }
+                            : null,
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.all(16),
+                          side: BorderSide(
+                            color: _selected == o
+                                ? (o == correct
                                       ? AppColors.onTertiaryContainer
                                       : AppColors.error)
-                                  : (_selected != null && o == correct)
-                                      ? AppColors.onTertiaryContainer
-                                      : AppColors.outlineVariant,
-                              width: _selected == o ? 2 : 1,
-                            ),
-                            backgroundColor: _selected == o
-                                ? (o == correct
-                                    ? AppColors.onTertiaryContainer
-                                        .withValues(alpha: 0.10)
-                                    : AppColors.error
-                                        .withValues(alpha: 0.10))
-                                : null,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                                : (_selected != null && o == correct)
+                                ? AppColors.onTertiaryContainer
+                                : AppColors.outlineVariant,
+                            width: _selected == o ? 2 : 1,
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(child: Text(o)),
-                              if (_selected != null)
-                                Icon(
-                                  o == correct
-                                      ? Icons.check_circle_rounded
-                                      : (_selected == o
-                                          ? Icons.cancel_rounded
-                                          : null),
-                                  size: 18,
-                                  color: o == correct
-                                      ? AppColors.onTertiaryContainer
-                                      : AppColors.error,
-                                ),
-                            ],
+                          backgroundColor: _selected == o
+                              ? (o == correct
+                                    ? AppColors.onTertiaryContainer.withValues(
+                                        alpha: 0.10,
+                                      )
+                                    : AppColors.error.withValues(alpha: 0.10))
+                              : null,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(child: Text(o)),
+                            if (_selected != null)
+                              Icon(
+                                o == correct
+                                    ? Icons.check_circle_rounded
+                                    : (_selected == o
+                                          ? Icons.cancel_rounded
+                                          : null),
+                                size: 18,
+                                color: o == correct
+                                    ? AppColors.onTertiaryContainer
+                                    : AppColors.error,
+                              ),
+                          ],
+                        ),
                       ),
-                    )),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -773,11 +831,13 @@ class _PracticeViewState extends State<_PracticeView> {
               child: ElevatedButton(
                 onPressed: _selected != null
                     ? () => setState(() {
-                          _qIndex++;
-                          _selected = null;
-                        })
+                        _qIndex++;
+                        _selected = null;
+                      })
                     : null,
-                child: Text(_qIndex < _questions.length - 1 ? 'Next' : 'Finish'),
+                child: Text(
+                  _qIndex < _questions.length - 1 ? 'Next' : 'Finish',
+                ),
               ),
             ),
           ),
@@ -800,9 +860,12 @@ class _PracticeViewState extends State<_PracticeView> {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text('$_score/${_questions.length}',
-                  style: AppTypography.headlineSmall
-                      .copyWith(color: Colors.white)),
+              child: Text(
+                '$_score/${_questions.length}',
+                style: AppTypography.headlineSmall.copyWith(
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -850,17 +913,20 @@ class _SpeakingViewState extends State<_SpeakingView>
   late final Animation<double> _pulseAnim;
 
   List<Map<String, dynamic>> get _phrases =>
-      (widget.task.content['phrases'] as List?)
-          ?.cast<Map<String, dynamic>>() ??
+      (widget.task.content['phrases'] as List?)?.cast<Map<String, dynamic>>() ??
       [];
 
   @override
   void initState() {
     super.initState();
     _pulseCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 750));
-    _pulseAnim = Tween<double>(begin: 1.0, end: 1.15).animate(
-        CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 750),
+    );
+    _pulseAnim = Tween<double>(
+      begin: 1.0,
+      end: 1.15,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
     _initSpeech();
   }
 
@@ -879,9 +945,11 @@ class _SpeakingViewState extends State<_SpeakingView>
     final status = await Permission.microphone.request();
     if (!status.isGranted) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Microphone permission required to speak.'),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Microphone permission required to speak.'),
+          ),
+        );
       }
       return;
     }
@@ -953,8 +1021,10 @@ class _SpeakingViewState extends State<_SpeakingView>
         backgroundColor: const Color(0xFF0D1B2A),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: Text(widget.task.title,
-              style: AppTypography.titleMedium.copyWith(color: Colors.white)),
+          title: Text(
+            widget.task.title,
+            style: AppTypography.titleMedium.copyWith(color: Colors.white),
+          ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
             onPressed: () => Navigator.pop(context),
@@ -964,12 +1034,16 @@ class _SpeakingViewState extends State<_SpeakingView>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.mic_off_rounded,
-                  size: 56, color: AppColors.onSurfaceVariant),
+              const Icon(
+                Icons.mic_off_rounded,
+                size: 56,
+                color: AppColors.onSurfaceVariant,
+              ),
               const SizedBox(height: 16),
-              Text('No phrases found for this task.',
-                  style: AppTypography.bodyMedium
-                      .copyWith(color: Colors.white54)),
+              Text(
+                'No phrases found for this task.',
+                style: AppTypography.bodyMedium.copyWith(color: Colors.white54),
+              ),
             ],
           ),
         ),
@@ -987,9 +1061,10 @@ class _SpeakingViewState extends State<_SpeakingView>
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(widget.task.title,
-            style:
-                AppTypography.titleMedium.copyWith(color: Colors.white)),
+        title: Text(
+          widget.task.title,
+          style: AppTypography.titleMedium.copyWith(color: Colors.white),
+        ),
       ),
       body: Column(
         children: [
@@ -998,8 +1073,7 @@ class _SpeakingViewState extends State<_SpeakingView>
             value: (_phraseIndex + 1) / _phrases.length,
             minHeight: 4,
             backgroundColor: Colors.white.withValues(alpha: 0.1),
-            valueColor:
-                const AlwaysStoppedAnimation(AppColors.speakingTeal),
+            valueColor: const AlwaysStoppedAnimation(AppColors.speakingTeal),
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -1009,8 +1083,9 @@ class _SpeakingViewState extends State<_SpeakingView>
                   const SizedBox(height: 12),
                   Text(
                     '${_phraseIndex + 1} of ${_phrases.length}',
-                    style: AppTypography.labelSmall
-                        .copyWith(color: Colors.white54),
+                    style: AppTypography.labelSmall.copyWith(
+                      color: Colors.white54,
+                    ),
                   ),
                   const SizedBox(height: 20),
 
@@ -1022,43 +1097,52 @@ class _SpeakingViewState extends State<_SpeakingView>
                       color: Colors.white.withValues(alpha: 0.07),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                          color: AppColors.speakingTeal
-                              .withValues(alpha: 0.3)),
+                        color: AppColors.speakingTeal.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Column(
                       children: [
-                        const Icon(Icons.volume_up_rounded,
-                            color: AppColors.speakingTeal, size: 26),
+                        const Icon(
+                          Icons.volume_up_rounded,
+                          color: AppColors.speakingTeal,
+                          size: 26,
+                        ),
                         const SizedBox(height: 14),
                         Text(
                           phrase['de'] ?? '',
                           style: AppTypography.headlineMedium.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700),
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           phrase['en'] ?? '',
-                          style: AppTypography.bodyMedium
-                              .copyWith(color: Colors.white60),
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: Colors.white60,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         if ((phrase['hint'] ?? '').isNotEmpty) ...[
                           const SizedBox(height: 14),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 7),
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.speakingTeal
-                                  .withValues(alpha: 0.12),
+                              color: AppColors.speakingTeal.withValues(
+                                alpha: 0.12,
+                              ),
                               borderRadius: BorderRadius.circular(99),
                             ),
                             child: Text(
                               '🔊 ${phrase['hint']}',
                               style: AppTypography.labelMedium.copyWith(
-                                  color: AppColors.speakingTeal,
-                                  letterSpacing: 1.1),
+                                color: AppColors.speakingTeal,
+                                letterSpacing: 1.1,
+                              ),
                             ),
                           ),
                         ],
@@ -1086,19 +1170,20 @@ class _SpeakingViewState extends State<_SpeakingView>
                               colors: _micState == _MicState.listening
                                   ? [
                                       AppColors.speakingTeal,
-                                      const Color(0xFF0096C7)
+                                      const Color(0xFF0096C7),
                                     ]
                                   : [
                                       AppColors.primary,
-                                      const Color(0xFF7C3AED)
+                                      const Color(0xFF7C3AED),
                                     ],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: (_micState == _MicState.listening
-                                        ? AppColors.speakingTeal
-                                        : AppColors.primary)
-                                    .withValues(alpha: 0.5),
+                                color:
+                                    (_micState == _MicState.listening
+                                            ? AppColors.speakingTeal
+                                            : AppColors.primary)
+                                        .withValues(alpha: 0.5),
                                 blurRadius: 28,
                                 spreadRadius: 4,
                               ),
@@ -1131,8 +1216,9 @@ class _SpeakingViewState extends State<_SpeakingView>
                       Text(
                         '"$_heard"',
                         style: AppTypography.bodySmall.copyWith(
-                            color: Colors.white38,
-                            fontStyle: FontStyle.italic),
+                          color: Colors.white38,
+                          fontStyle: FontStyle.italic,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -1140,9 +1226,10 @@ class _SpeakingViewState extends State<_SpeakingView>
                       const SizedBox(height: 12),
                       TextButton(
                         onPressed: _stopAndGrade,
-                        child: Text('Done Speaking',
-                            style: TextStyle(
-                                color: AppColors.speakingTeal)),
+                        child: Text(
+                          'Done Speaking',
+                          style: TextStyle(color: AppColors.speakingTeal),
+                        ),
                       ),
                     ],
                   ] else ...[
@@ -1151,16 +1238,18 @@ class _SpeakingViewState extends State<_SpeakingView>
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: (_correct == true
-                                ? AppColors.onTertiaryContainer
-                                : AppColors.error)
-                            .withValues(alpha: 0.12),
+                        color:
+                            (_correct == true
+                                    ? AppColors.onTertiaryContainer
+                                    : AppColors.error)
+                                .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: (_correct == true
-                                  ? AppColors.onTertiaryContainer
-                                  : AppColors.error)
-                              .withValues(alpha: 0.4),
+                          color:
+                              (_correct == true
+                                      ? AppColors.onTertiaryContainer
+                                      : AppColors.error)
+                                  .withValues(alpha: 0.4),
                         ),
                       ),
                       child: Column(
@@ -1191,8 +1280,9 @@ class _SpeakingViewState extends State<_SpeakingView>
                             Text(
                               'You said: "$_heard"',
                               style: AppTypography.bodySmall.copyWith(
-                                  color: Colors.white54,
-                                  fontStyle: FontStyle.italic),
+                                color: Colors.white54,
+                                fontStyle: FontStyle.italic,
+                              ),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -1211,16 +1301,15 @@ class _SpeakingViewState extends State<_SpeakingView>
                             }),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(
-                                  color: AppColors.speakingTeal),
+                                color: AppColors.speakingTeal,
+                              ),
                               foregroundColor: AppColors.speakingTeal,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 14),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
-                            icon: const Icon(Icons.replay_rounded,
-                                size: 18),
+                            icon: const Icon(Icons.replay_rounded, size: 18),
                             label: const Text('Retry'),
                           ),
                         ),
@@ -1229,14 +1318,12 @@ class _SpeakingViewState extends State<_SpeakingView>
                           child: ElevatedButton(
                             onPressed: _next,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  AppColors.speakingTeal,
+                              backgroundColor: AppColors.speakingTeal,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 14),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                             child: Text(
                               _phraseIndex < _phrases.length - 1

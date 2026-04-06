@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_widgets.dart';
 import '../../domain/entities/course.dart';
 import '../../domain/repositories/courses_repository.dart';
 
-/// Course Curriculum Overview screen — loads from Supabase.
+/// Premium Course Curriculum Overview screen — dark glassmorphic UI.
 class CourseCurriculumScreen extends StatefulWidget {
   final String courseId;
   const CourseCurriculumScreen({super.key, required this.courseId});
@@ -35,8 +33,9 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
       _error = null;
     });
     try {
-      final course =
-          await getIt<CoursesRepository>().getCourseById(widget.courseId);
+      final course = await getIt<CoursesRepository>().getCourseById(
+        widget.courseId,
+      );
       setState(() {
         _course = course;
         _loading = false;
@@ -58,7 +57,11 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('🎉 Enrolled in ${_course?.title ?? "course"}!'),
-            backgroundColor: AppColors.onTertiaryContainer,
+            backgroundColor: const Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -67,7 +70,11 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
-            backgroundColor: AppColors.error,
+            backgroundColor: const Color(0xFFEF4444),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -79,36 +86,52 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: const Color(0xFF0F172A), // Premium Dark Slate
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
-          icon:
-              const Icon(Icons.arrow_back_rounded, color: AppColors.onSurface),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          _course?.title ?? 'Course',
-          style: AppTypography.titleLarge.copyWith(color: AppColors.primary),
+          _course?.title ?? 'Course Details',
+          style: AppTypography.titleLarge.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFFF472B6)),
+            )
           : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('Error loading course',
-                          style: AppTypography.bodyMedium),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                          onPressed: _loadCourse,
-                          child: const Text('Retry')),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Error loading course',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: Colors.white70,
+                    ),
                   ),
-                )
-              : _buildContent(),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF7C3AED),
+                    ),
+                    onPressed: _loadCourse,
+                    child: const Text(
+                      'Retry',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : _buildContent(),
     );
   }
 
@@ -124,37 +147,54 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
 
     if (nextModule == null) {
       return Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.onTertiaryContainer.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
+          color: const Color(0xFF10B981).withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color: AppColors.onTertiaryContainer.withValues(alpha: 0.15)),
+            color: const Color(0xFF10B981).withValues(alpha: 0.3),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF10B981).withValues(alpha: 0.1),
+              blurRadius: 20,
+            ),
+          ],
         ),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
-                color: AppColors.onTertiaryContainer.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.emoji_events_rounded,
-                  color: AppColors.onTertiaryContainer),
+              child: const Icon(
+                Icons.emoji_events_rounded,
+                color: Color(0xFF10B981),
+                size: 24,
+              ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Course Complete! 🎉',
-                      style: AppTypography.titleSmall
-                          .copyWith(color: AppColors.onTertiaryContainer)),
+                  Text(
+                    'Course Complete! 🎉',
+                    style: AppTypography.titleMedium.copyWith(
+                      color: const Color(0xFF10B981),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text('You\'ve finished all modules. Well done!',
-                      style: AppTypography.bodySmall
-                          .copyWith(color: AppColors.onSurfaceVariant)),
+                  Text(
+                    'You\'ve finished all modules. Well done!',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: Colors.white70,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -166,54 +206,69 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
     final pct = (nextModule.completionPercent * 100).round();
     return GestureDetector(
       onTap: () => context.push(
-          '/module/${nextModule!.id}?title=${Uri.encodeComponent(nextModule.title)}'),
+        '/module/${nextModule!.id}?title=${Uri.encodeComponent(nextModule.title)}',
+      ),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppColors.secondary.withValues(alpha: 0.08),
-              AppColors.primary.withValues(alpha: 0.06),
-            ],
+          gradient: const LinearGradient(
+            colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
           ),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF7C3AED).withValues(alpha: 0.4),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.circular(12),
+                color: Colors.white.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.play_arrow_rounded,
-                  color: Colors.white, size: 24),
+              child: const Icon(
+                Icons.play_arrow_rounded,
+                color: Colors.white,
+                size: 28,
+              ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Continue Learning',
-                      style: AppTypography.titleSmall
-                          .copyWith(color: AppColors.primary)),
-                  const SizedBox(height: 4),
+                  Text(
+                    'Continue Learning',
+                    style: AppTypography.titleMedium.copyWith(
+                      color: Colors.white70,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   Text(
                     nextModule.completionPercent > 0
                         ? '${nextModule.title} — $pct% done'
                         : nextModule.title,
-                    style: AppTypography.bodySmall
-                        .copyWith(color: AppColors.onSurfaceVariant),
+                    style: AppTypography.titleLarge.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_rounded,
-                color: AppColors.primary, size: 20),
+            const Icon(
+              Icons.arrow_forward_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
           ],
         ),
       ),
@@ -223,6 +278,16 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
   Widget _buildContent() {
     final course = _course!;
     final isEnrolled = course.isEnrolled;
+
+    Color getLevelColor() => switch (course.level) {
+      'A1' => const Color(0xFF2DD4BF),
+      'A2' => const Color(0xFF60A5FA),
+      'B1' => const Color(0xFFFB923C),
+      'B2' => const Color(0xFFA78BFA),
+      _ => const Color(0xFFF472B6),
+    };
+
+    final levelColor = getLevelColor();
 
     return Column(
       children: [
@@ -235,17 +300,13 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
                 const SizedBox(height: 16),
                 // ── Hero Card ──
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.3),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+                    color: Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,62 +315,100 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(8),
+                              horizontal: 12,
+                              vertical: 6,
                             ),
-                            child: Text(course.level,
-                                style: AppTypography.labelMedium.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700)),
+                            decoration: BoxDecoration(
+                              color: levelColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: levelColor.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Text(
+                              course.level,
+                              style: AppTypography.labelMedium.copyWith(
+                                color: levelColor,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                           const Spacer(),
                           if (isEnrolled)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.onTertiaryContainer
-                                    .withValues(alpha: 0.3),
-                                borderRadius: BorderRadius.circular(6),
+                                horizontal: 10,
+                                vertical: 6,
                               ),
-                              child: Text('Enrolled ✓',
-                                  style: AppTypography.labelSmall.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600)),
+                              decoration: BoxDecoration(
+                                color: const Color(
+                                  0xFF10B981,
+                                ).withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 16,
+                                    color: Color(0xFF10B981),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Enrolled',
+                                    style: AppTypography.labelMedium.copyWith(
+                                      color: const Color(0xFF10B981),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             )
                           else
                             Text(
-                                '${course.totalModules} modules • ${course.duration}',
-                                style: AppTypography.labelSmall
-                                    .copyWith(color: AppColors.primaryFixedDim)),
+                              '${course.totalModules} modules • ${course.duration}',
+                              style: AppTypography.labelMedium.copyWith(
+                                color: Colors.white54,
+                              ),
+                            ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      Text(course.description,
-                          style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.primaryFixedDim, height: 1.5)),
+                      const SizedBox(height: 20),
+                      Text(
+                        course.description,
+                        style: AppTypography.bodyLarge.copyWith(
+                          color: Colors.white70,
+                          height: 1.6,
+                        ),
+                      ),
                       if (isEnrolled) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 24),
                         Row(
                           children: [
                             Expanded(
-                              child: AppProgressBar(
-                                progress: course.progress,
-                                height: 6,
-                                trackColor: Colors.white.withValues(alpha: 0.2),
-                                fillGradient: const LinearGradient(colors: [
-                                  AppColors.onTertiaryContainer,
-                                  AppColors.tertiaryFixedDim,
-                                ]),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: LinearProgressIndicator(
+                                  value: course.progress,
+                                  minHeight: 8,
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.1,
+                                  ),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    levelColor,
+                                  ),
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Text('${(course.progress * 100).round()}%',
-                                style: AppTypography.labelLarge.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700)),
+                            const SizedBox(width: 16),
+                            Text(
+                              '${(course.progress * 100).round()}%',
+                              style: AppTypography.titleMedium.copyWith(
+                                color: levelColor,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -319,29 +418,34 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
 
                 // ── What You'll Learn ──
                 if (!isEnrolled) ...[
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 32),
                   _WhatYoullLearn(level: course.level),
                 ],
 
                 // ── Continue Learning Card (for enrolled users) ──
                 if (isEnrolled) ...[
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 32),
                   _buildContinueCard(course),
                 ],
 
-                const SizedBox(height: 32),
-                Text('Curriculum',
-                    style: AppTypography.titleLarge
-                        .copyWith(color: AppColors.primary)),
-                const SizedBox(height: 4),
+                const SizedBox(height: 48),
+                Text(
+                  'Syllabus Timeline',
+                  style: AppTypography.titleLarge.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Text(
                   isEnrolled
                       ? 'Complete each module to unlock the next one.'
                       : 'Enroll to unlock modules.',
-                  style: AppTypography.bodySmall
-                      .copyWith(color: AppColors.onSurfaceVariant),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: Colors.white54,
+                  ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 32),
                 ...List.generate(course.modules.length, (index) {
                   final module = course.modules[index];
                   final isLast = index == course.modules.length - 1;
@@ -350,6 +454,7 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
                     index: index,
                     isLast: isLast,
                     isEnrolled: isEnrolled,
+                    levelColor: levelColor,
                   );
                 }),
                 const SizedBox(height: 24),
@@ -365,18 +470,26 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
               padding: const EdgeInsets.all(24),
               child: Container(
                 width: double.infinity,
-                height: 54,
+                height: 56,
                 decoration: BoxDecoration(
-                  gradient: _enrolling ? null : AppColors.primaryGradient,
-                  color: _enrolling ? AppColors.outlineVariant : null,
-                  borderRadius: BorderRadius.circular(14),
+                  gradient: _enrolling
+                      ? null
+                      : const LinearGradient(
+                          colors: [Color(0xFFF472B6), Color(0xFFFB923C)],
+                        ), // Warm gradient
+                  color: _enrolling
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : null,
+                  borderRadius: BorderRadius.circular(16),
                   boxShadow: _enrolling
                       ? null
                       : [
                           BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.3),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
+                            color: const Color(
+                              0xFFF472B6,
+                            ).withValues(alpha: 0.4),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
                           ),
                         ],
                 ),
@@ -384,24 +497,34 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: _enrolling ? null : _enroll,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     child: Center(
                       child: _enrolling
                           ? const SizedBox(
-                              width: 22,
-                              height: 22,
+                              width: 24,
+                              height: 24,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2.5, color: Colors.white))
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
                           : Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.school_rounded,
-                                    color: Colors.white, size: 20),
-                                const SizedBox(width: 8),
-                                Text('Enroll in This Course',
-                                    style: AppTypography.labelLarge.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600)),
+                                const Icon(
+                                  Icons.school_rounded,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'Enroll in This Course',
+                                  style: AppTypography.titleMedium.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
                               ],
                             ),
                     ),
@@ -421,81 +544,121 @@ class _WhatYoullLearn extends StatelessWidget {
   const _WhatYoullLearn({required this.level});
 
   List<String> get _items => switch (level) {
-        'A1' => [
-            'Greetings & introductions',
-            'Numbers, dates & time',
-            'Basic verbs (sein, haben)',
-            'Daily routine vocabulary',
-          ],
-        'A2' => [
-            'Shopping & ordering in restaurants',
-            'Modal verbs (können, müssen, dürfen)',
-            'Travel & directions vocabulary',
-            'Prepositions with dative/accusative',
-          ],
-        'B1' => [
-            'Media & news vocabulary',
-            'Konjunktiv II (If I were...)',
-            'Formal writing skills',
-            'Complex sentence structures',
-          ],
-        'B2' => [
-            'Academic German expressions',
-            'Passive voice mastery',
-            'Indirect speech (Konjunktiv I)',
-            'Advanced debate & discussion',
-          ],
-        _ => ['Course content'],
-      };
+    'A1' => [
+      'Greetings & introductions',
+      'Numbers, dates & time',
+      'Basic verbs (sein, haben)',
+      'Daily routine vocabulary',
+    ],
+    'A2' => [
+      'Shopping & ordering in restaurants',
+      'Modal verbs (können, müssen, dürfen)',
+      'Travel & directions vocabulary',
+      'Prepositions with dative/accusative',
+    ],
+    'B1' => [
+      'Media & news vocabulary',
+      'Konjunktiv II (If I were...)',
+      'Formal writing skills',
+      'Complex sentence structures',
+    ],
+    'B2' => [
+      'Academic German expressions',
+      'Passive voice mastery',
+      'Indirect speech (Konjunktiv I)',
+      'Advanced debate & discussion',
+    ],
+    _ => ['Course content'],
+  };
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.onTertiaryContainer.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14),
-        border:
-            Border.all(color: AppColors.onTertiaryContainer.withValues(alpha: 0.12)),
+        color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF7C3AED).withValues(alpha: 0.3),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
+            blurRadius: 20,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("What you'll learn",
-              style: AppTypography.titleSmall
-                  .copyWith(color: AppColors.onTertiaryContainer)),
-          const SizedBox(height: 12),
-          ..._items.map((item) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.check_circle_rounded,
-                        size: 16, color: AppColors.onTertiaryContainer),
-                    const SizedBox(width: 10),
-                    Expanded(
-                        child:
-                            Text(item, style: AppTypography.bodySmall)),
-                  ],
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF7C3AED).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              )),
+                child: const Icon(
+                  Icons.lightbulb_rounded,
+                  color: Color(0xFFA78BFA),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                "What you'll learn",
+                style: AppTypography.titleMedium.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          ..._items.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: Color(0xFFA78BFA),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Timeline module item — tappable when enrolled.
+/// Premium dark timeline module item.
 class _TimelineModuleItem extends StatelessWidget {
   final CourseModule module;
   final int index;
   final bool isLast;
   final bool isEnrolled;
+  final Color levelColor;
 
   const _TimelineModuleItem({
     required this.module,
     required this.index,
     required this.isLast,
     required this.isEnrolled,
+    required this.levelColor,
   });
 
   @override
@@ -510,32 +673,47 @@ class _TimelineModuleItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 36,
+            width: 40,
             child: Column(
               children: [
                 Container(
-                  width: 28,
-                  height: 28,
+                  width: 32,
+                  height: 32,
                   decoration: BoxDecoration(
                     color: isCompleted
-                        ? AppColors.onTertiaryContainer
+                        ? const Color(0xFF10B981) // Emerald Check
                         : isInProgress
-                            ? AppColors.primary
-                            : module.isLocked
-                                ? AppColors.surfaceContainerHigh
-                                : AppColors.surfaceContainerHighest,
+                        ? levelColor
+                        : Colors.white.withValues(alpha: 0.05),
                     shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isCompleted || isInProgress
+                          ? Colors.transparent
+                          : Colors.white.withValues(alpha: 0.2),
+                    ),
+                    boxShadow: isCompleted || isInProgress
+                        ? [
+                            BoxShadow(
+                              color:
+                                  (isCompleted
+                                          ? const Color(0xFF10B981)
+                                          : levelColor)
+                                      .withValues(alpha: 0.5),
+                              blurRadius: 10,
+                            ),
+                          ]
+                        : null,
                   ),
                   child: Icon(
                     isCompleted
                         ? Icons.check_rounded
                         : module.isLocked
-                            ? Icons.lock_rounded
-                            : Icons.circle,
+                        ? Icons.lock_rounded
+                        : Icons.circle,
                     size: isCompleted || module.isLocked ? 16 : 8,
                     color: isCompleted || isInProgress
                         ? Colors.white
-                        : AppColors.onSurfaceVariant,
+                        : Colors.white38,
                   ),
                 ),
                 if (!isLast)
@@ -543,33 +721,34 @@ class _TimelineModuleItem extends StatelessWidget {
                     child: Container(
                       width: 2,
                       color: isCompleted
-                          ? AppColors.onTertiaryContainer
-                              .withValues(alpha: 0.3)
-                          : AppColors.surfaceContainerHigh,
+                          ? const Color(0xFF10B981).withValues(alpha: 0.5)
+                          : Colors.white.withValues(alpha: 0.1),
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(
             child: GestureDetector(
               onTap: canTap
                   ? () => context.push(
-                      '/module/${module.id}?title=${Uri.encodeComponent(module.title)}')
+                      '/module/${module.id}?title=${Uri.encodeComponent(module.title)}',
+                    )
                   : null,
               child: Container(
-                margin: const EdgeInsets.only(bottom: 20),
-                padding: const EdgeInsets.all(18),
+                margin: const EdgeInsets.only(bottom: 24),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: module.isLocked
-                      ? AppColors.surfaceContainerLow
-                      : AppColors.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(12),
-                  border: canTap
-                      ? Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.15))
-                      : null,
+                      ? Colors.white.withValues(alpha: 0.02)
+                      : Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: canTap
+                        ? levelColor.withValues(alpha: 0.3)
+                        : Colors.white.withValues(alpha: 0.05),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -577,51 +756,80 @@ class _TimelineModuleItem extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(module.title,
-                              style: AppTypography.titleSmall.copyWith(
-                                  color: module.isLocked
-                                      ? AppColors.onSurfaceVariant
-                                      : AppColors.onSurface)),
+                          child: Text(
+                            module.title,
+                            style: AppTypography.titleMedium.copyWith(
+                              color: module.isLocked
+                                  ? Colors.white38
+                                  : Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                         if (isInProgress)
                           Text(
-                              '${(module.completionPercent * 100).round()}%',
-                              style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w700)),
+                            '${(module.completionPercent * 100).round()}%',
+                            style: AppTypography.titleMedium.copyWith(
+                              color: levelColor,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         if (canTap && !isCompleted && !isInProgress)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(6),
+                              horizontal: 10,
+                              vertical: 4,
                             ),
-                            child: Text('Start →',
-                                style: AppTypography.labelSmall.copyWith(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w600)),
+                            decoration: BoxDecoration(
+                              color: levelColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Start →',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: levelColor,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    Text(module.description,
-                        style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.onSurfaceVariant, height: 1.5)),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
+                    Text(
+                      module.description,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: Colors.white54,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Icon(Icons.menu_book_rounded,
-                            size: 14, color: AppColors.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Text('${module.lessonCount} lessons',
-                            style: AppTypography.labelSmall),
+                        const Icon(
+                          Icons.menu_book_rounded,
+                          size: 16,
+                          color: Colors.white38,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${module.lessonCount} lessons',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: Colors.white38,
+                          ),
+                        ),
                       ],
                     ),
                     if (isInProgress) ...[
-                      const SizedBox(height: 10),
-                      AppProgressBar(
-                          progress: module.completionPercent, height: 4),
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: LinearProgressIndicator(
+                          value: module.completionPercent,
+                          minHeight: 6,
+                          backgroundColor: Colors.white.withValues(alpha: 0.1),
+                          valueColor: AlwaysStoppedAnimation<Color>(levelColor),
+                        ),
+                      ),
                     ],
                   ],
                 ),

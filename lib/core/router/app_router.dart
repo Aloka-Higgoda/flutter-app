@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../features/auth/presentation/screens/welcome_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/auth_screen.dart';
+import '../../features/auth/presentation/screens/curriculum_info_screen.dart';
+import '../../features/auth/presentation/screens/culture_info_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/courses/presentation/screens/course_selection_screen.dart';
 import '../../features/courses/presentation/screens/course_curriculum_screen.dart';
@@ -41,21 +44,45 @@ class _AuthRefreshNotifier extends ChangeNotifier {
 GoRouter createAppRouter() {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/welcome',
+    initialLocation: '/splash',
     refreshListenable: _AuthRefreshNotifier(),
     redirect: (context, state) {
       final session = Supabase.instance.client.auth.currentSession;
-      final isOnWelcome = state.uri.toString() == '/welcome';
+      final path = state.uri.toString();
+      final isOnSplash = path == '/splash';
+      final isOnAuth = path == '/auth';
+      final isOnCurriculumInfo = path == '/curriculum-info';
+      final isOnCultureInfo = path == '/culture-info';
 
-      if (session == null && !isOnWelcome) return '/welcome';
-      if (session != null && isOnWelcome) return '/dashboard';
+      // If authenticated and on splash or auth → go to dashboard
+      if (session != null && (isOnSplash || isOnAuth)) return '/dashboard';
+      // If not authenticated and not on splash, auth, or info screens → go to auth
+      if (session == null && !isOnSplash && !isOnAuth && !isOnCurriculumInfo && !isOnCultureInfo) return '/auth';
       return null;
     },
     routes: [
-      // ── Auth (no bottom nav) ──
+      // ── Splash (no nav) ──
       GoRoute(
-        path: '/welcome',
-        builder: (context, state) => const WelcomeScreen(),
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+
+      // ── Auth (no nav) ──
+      GoRoute(
+        path: '/auth',
+        builder: (context, state) => const AuthScreen(),
+      ),
+
+      // ── Curriculum Info (no nav, accessible from splash) ──
+      GoRoute(
+        path: '/curriculum-info',
+        builder: (context, state) => const CurriculumInfoScreen(),
+      ),
+
+      // ── Culture Info (no nav, accessible from splash) ──
+      GoRoute(
+        path: '/culture-info',
+        builder: (context, state) => const CultureInfoScreen(),
       ),
 
       // ── Main App Shell (with bottom nav) ──

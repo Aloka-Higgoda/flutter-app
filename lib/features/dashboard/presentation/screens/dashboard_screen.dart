@@ -1,3 +1,5 @@
+import 'dart:math';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -17,17 +19,65 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, TickerProviderStateMixin {
+  late final AnimationController _entryCtrl;
+  late final Animation<double> _headerFade;
+  late final Animation<double> _statsFade;
+  late final Animation<Offset> _statsSlide;
+  late final Animation<double> _contentFade;
+  late final Animation<Offset> _contentSlide;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     context.read<DashboardCubit>().loadDashboard();
+
+    _entryCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    );
+
+    _headerFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _entryCtrl,
+        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
+      ),
+    );
+    _statsFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _entryCtrl,
+        curve: const Interval(0.2, 0.6, curve: Curves.easeOut),
+      ),
+    );
+    _statsSlide = Tween<Offset>(
+      begin: const Offset(0, 0.15),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _entryCtrl,
+      curve: const Interval(0.2, 0.6, curve: Curves.easeOutCubic),
+    ));
+    _contentFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _entryCtrl,
+        curve: const Interval(0.4, 0.8, curve: Curves.easeOut),
+      ),
+    );
+    _contentSlide = Tween<Offset>(
+      begin: const Offset(0, 0.1),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _entryCtrl,
+      curve: const Interval(0.4, 0.8, curve: Curves.easeOutCubic),
+    ));
+
+    _entryCtrl.forward();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _entryCtrl.dispose();
     super.dispose();
   }
 
@@ -39,12 +89,33 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
   }
 
+  String _getGermanGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Guten Morgen';
+    if (hour < 18) return 'Guten Tag';
+    return 'Guten Abend';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: SafeArea(
-        child: BlocBuilder<DashboardCubit, DashboardState>(
+      backgroundColor: const Color(0xFF0F172A),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.network(
+              'https://ybeshnmczxgmeubhlxoa.supabase.co/storage/v1/object/public/home/course%20bg1.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned.fill(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 40, sigmaY: 40),
+              child: Container(color: Colors.black.withValues(alpha: 0.8)),
+            ),
+          ),
+          SafeArea(
+            child: BlocBuilder<DashboardCubit, DashboardState>(
           builder: (context, state) {
             if (state is DashboardLoading) {
               return const Center(
@@ -60,7 +131,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         size: 48, color: AppColors.outline),
                     const SizedBox(height: 12),
                     Text('Failed to load',
-                        style: AppTypography.bodyMedium),
+                        style: AppTypography.bodyMedium.copyWith(color: Colors.white)),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: () =>
@@ -75,6 +146,8 @@ class _DashboardScreenState extends State<DashboardScreen>
             return _buildContent(context, data);
           },
         ),
+          ),
+        ],
       ),
     );
   }
@@ -87,357 +160,905 @@ class _DashboardScreenState extends State<DashboardScreen>
     final completedCourses = data?.completedCourses ?? [];
     final nextSuggested = data?.nextSuggestedCourse;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 24),
+    return RefreshIndicator(
+      onRefresh: () async {
+        await context.read<DashboardCubit>().refreshDashboard();
+      },
+      color: AppColors.primary,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 24),
 
-          // ── Top Bar ──
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+            // ── Top Bar ──
+            FadeTransition(
+              opacity: _headerFade,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.language_rounded,
-                        color: Colors.white, size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  Text('NovaLingua',
-                      style: AppTypography.titleSmall.copyWith(
-                          color: AppColors.primary,
-                          letterSpacing: 1.5,
-                          fontWeight: FontWeight.w700)),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.outlineVariant),
-                ),
-                child: const Icon(Icons.notifications_none_rounded,
-                    color: AppColors.onSurface, size: 20),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-
-          // ── Greeting ──
-          Text('Willkommen, $userName 👋',
-              style: AppTypography.headlineSmall
-                  .copyWith(color: AppColors.onSurface)),
-          const SizedBox(height: 4),
-          Text('Your linguistic journey continues.',
-              style: AppTypography.bodyMedium
-                  .copyWith(color: AppColors.onSurfaceVariant)),
-          const SizedBox(height: 24),
-
-          // ── Hero Illustration ──
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Stack(
-              children: [
-                Image.asset(
-                  'assets/images/dashboard_hero.png',
-                  width: double.infinity,
-                  height: 160,
-                  fit: BoxFit.cover,
-                ),
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          AppColors.primary.withValues(alpha: 0.85),
-                          AppColors.primary.withValues(alpha: 0.2),
-                        ],
-                      ),
-                    ),
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text('Continue Learning',
-                            style: AppTypography.labelMedium
-                                .copyWith(color: AppColors.primaryFixedDim)),
-                        const SizedBox(height: 6),
-                        Text(
-                            course != null
-                                ? '${course.title} — ${course.level}'
-                                : 'German A2',
-                            style: AppTypography.titleLarge
-                                .copyWith(color: Colors.white)),
-                        const SizedBox(height: 10),
-                        GestureDetector(
-                          onTap: () {
-                            if (course != null) {
-                              context.push(
-                                  '/courses/curriculum/${course.id}');
-                            } else {
-                              context.go('/courses');
-                            }
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(99),
+                  Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.3),
+                              blurRadius: 8,
                             ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.play_arrow_rounded,
-                                    color: Colors.white, size: 16),
-                                SizedBox(width: 4),
-                                Text('Resume',
-                                    style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12)),
-                              ],
-                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
+                            'https://ybeshnmczxgmeubhlxoa.supabase.co/storage/v1/object/public/logo/logo.png',
+                            fit: BoxFit.cover,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // ── Stats Row ──
-          Row(
-            children: [
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.local_fire_department_rounded,
-                  iconColor: AppColors.secondary,
-                  label: 'Streak',
-                  value: '$streak Days',
-                  gradient: AppColors.warmGradient,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.star_rounded,
-                  iconColor: AppColors.onTertiaryContainer,
-                  label: 'Total XP',
-                  value: _formatXp(xp),
-                  gradient: AppColors.progressGradient,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // ── Course Completion Celebration Cards ──
-          ...completedCourses.map((completed) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: _CourseCompletionCard(info: completed),
-              )),
-
-          // ── Next Level Suggestion Card ──
-          if (nextSuggested != null && completedCourses.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: _NextLevelSuggestionCard(course: nextSuggested),
-            ),
-
-          // ── Active Course Card ──
-          if (course != null) ...[
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.35),
-                    blurRadius: 28,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Active Course',
-                          style: AppTypography.labelMedium
-                              .copyWith(color: AppColors.primaryFixedDim)),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(course.level,
-                            style: AppTypography.labelSmall.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700)),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(course.title,
-                      style: AppTypography.titleLarge
-                          .copyWith(color: Colors.white)),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppProgressBar(
-                          progress: course.progress,
-                          height: 8,
-                          trackColor: Colors.white.withValues(alpha: 0.2),
-                          fillGradient: const LinearGradient(colors: [
-                            AppColors.onTertiaryContainer,
-                            AppColors.tertiaryFixedDim,
-                          ]),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text('${(course.progress * 100).round()}%',
-                          style: AppTypography.labelLarge.copyWith(
-                              color: Colors.white,
+                      const SizedBox(width: 10),
+                      Text('NovaLingua',
+                          style: AppTypography.titleSmall.copyWith(
+                              color: AppColors.primary,
+                              letterSpacing: 1.5,
                               fontWeight: FontWeight.w700)),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ] else if (completedCourses.isEmpty) ...[
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.15)),
-              ),
-              child: Column(
-                children: [
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      gradient: AppColors.primaryGradient,
-                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
                     ),
-                    child: const Icon(Icons.school_rounded,
-                        size: 32, color: Colors.white),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('No active course',
-                      style: AppTypography.titleSmall),
-                  const SizedBox(height: 4),
-                  Text('Enroll in a course to start learning!',
-                      style: AppTypography.bodySmall
-                          .copyWith(color: AppColors.onSurfaceVariant)),
-                  const SizedBox(height: 16),
-                  AppPrimaryButton(
-                    label: 'Browse Courses',
-                    onPressed: () => context.go('/courses'),
-                    isExpanded: false,
+                    child: const Icon(Icons.notifications_none_rounded,
+                        color: Colors.white, size: 24),
                   ),
                 ],
               ),
             ),
-          ],
-          const SizedBox(height: 28),
+            const SizedBox(height: 20),
 
-          // ── Start Learning Button ──
-          Container(
-            width: double.infinity,
-            height: 54,
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.3),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+            // ── Greeting (Time-Aware German) ──
+            FadeTransition(
+              opacity: _headerFade,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${_getGermanGreeting()}, $userName 👋',
+                      style: AppTypography.headlineSmall
+                          .copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text('Your linguistic journey continues.',
+                      style: AppTypography.bodyMedium
+                          .copyWith(color: Colors.white70)),
+                ],
+              ),
             ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => context.push('/activities'),
-                borderRadius: BorderRadius.circular(14),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+            const SizedBox(height: 24),
+
+            // ── Hero Illustration ──
+            FadeTransition(
+              opacity: _headerFade,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Stack(
                   children: [
-                    const Icon(Icons.play_circle_filled_rounded,
-                        color: Colors.white, size: 22),
-                    const SizedBox(width: 10),
-                    Text('Start Learning Session',
-                        style: AppTypography.labelLarge.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600)),
+                    Image.network(
+                      'https://ybeshnmczxgmeubhlxoa.supabase.co/storage/v1/object/public/home/cbg2.png',
+                      width: double.infinity,
+                      height: 250,
+                      fit: BoxFit.cover,
+                    ),
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.85),
+                              Colors.black.withValues(alpha: 0.4),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.0, 0.5, 1.0],
+                          ),
+                        ),
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('Continue Learning',
+                                style: AppTypography.labelMedium
+                                    .copyWith(color: AppColors.primaryFixedDim)),
+                            const SizedBox(height: 6),
+                            Text(
+                                course != null
+                                    ? '${course.title} — ${course.level}'
+                                    : 'German A2',
+                                style: AppTypography.titleLarge
+                                    .copyWith(color: Colors.white)),
+                            const SizedBox(height: 10),
+                            GestureDetector(
+                              onTap: () {
+                                if (course != null) {
+                                  context.push(
+                                      '/courses/curriculum/${course.id}');
+                                } else {
+                                  context.go('/courses');
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.play_arrow_rounded,
+                                        color: Colors.white, size: 16),
+                                    SizedBox(width: 4),
+                                    Text('Resume',
+                                        style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
-          // ── Next Up ──
-          Text('Next Up',
-              style: AppTypography.titleLarge
-                  .copyWith(color: AppColors.onSurface)),
-          const SizedBox(height: 16),
-          _NextUpItem(
-            icon: Icons.menu_book_rounded,
-            iconColor: AppColors.readingOrange,
-            title: 'Lesen (Reading)',
-            subtitle: 'Topic: Der Berliner Mauer',
-            onTap: () => context.push('/quiz/reading'),
-          ),
-          const SizedBox(height: 10),
-          _NextUpItem(
-            icon: Icons.mic_rounded,
-            iconColor: AppColors.speakingTeal,
-            title: 'Sprechen (Speaking)',
-            subtitle: "Pronunciation: 'Umlauts'",
-            onTap: () => context.push('/speaking'),
-          ),
-          const SizedBox(height: 10),
-          _NextUpItem(
-            icon: Icons.quiz_rounded,
-            iconColor: AppColors.listeningPurple,
-            title: 'Grammar Quiz',
-            subtitle: 'Refining Dative Case usage',
-            onTap: () => context.push('/quiz/grammar'),
-          ),
-          const SizedBox(height: 32),
-        ],
+            // ── Stats Row (Animated) ──
+            SlideTransition(
+              position: _statsSlide,
+              child: FadeTransition(
+                opacity: _statsFade,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.local_fire_department_rounded,
+                        iconColor: AppColors.secondary,
+                        label: 'Streak',
+                        value: '$streak Days',
+                        gradient: AppColors.warmGradient,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.star_rounded,
+                        iconColor: AppColors.onTertiaryContainer,
+                        label: 'Total XP',
+                        value: _formatXp(xp),
+                        gradient: AppColors.progressGradient,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // ── Daily Goal Ring ──
+            SlideTransition(
+              position: _statsSlide,
+              child: FadeTransition(
+                opacity: _statsFade,
+                child: _DailyGoalCard(streak: streak),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // ── Quick Actions ──
+            SlideTransition(
+              position: _contentSlide,
+              child: FadeTransition(
+                opacity: _contentFade,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Quick Actions',
+                        style: AppTypography.titleLarge
+                            .copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 14),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _QuickActionChip(
+                            icon: Icons.quiz_rounded,
+                            label: 'Quick Quiz',
+                            color: AppColors.listeningPurple,
+                            onTap: () => context.push('/quiz/grammar'),
+                          ),
+                          const SizedBox(width: 10),
+                          _QuickActionChip(
+                            icon: Icons.mic_rounded,
+                            label: 'Practice Speaking',
+                            color: AppColors.speakingTeal,
+                            onTap: () => context.push('/speaking'),
+                          ),
+                          const SizedBox(width: 10),
+                          _QuickActionChip(
+                            icon: Icons.menu_book_rounded,
+                            label: 'Reading',
+                            color: AppColors.readingOrange,
+                            onTap: () => context.push('/quiz/reading'),
+                          ),
+                          const SizedBox(width: 10),
+                          _QuickActionChip(
+                            icon: Icons.assignment_rounded,
+                            label: 'Activities',
+                            color: AppColors.writingBlue,
+                            onTap: () => context.push('/activities'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // ── Course Completion Celebration Cards ──
+            ...completedCourses.map((completed) => Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _CourseCompletionCard(info: completed),
+                )),
+
+            // ── Next Level Suggestion Card ──
+            if (nextSuggested != null && completedCourses.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 24),
+                child: _NextLevelSuggestionCard(course: nextSuggested),
+              ),
+
+            // ── Active Course Card ──
+            SlideTransition(
+              position: _contentSlide,
+              child: FadeTransition(
+                opacity: _contentFade,
+                child: _buildActiveCourseSection(course, completedCourses),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // ── Start Learning Button ──
+            SlideTransition(
+              position: _contentSlide,
+              child: FadeTransition(
+                opacity: _contentFade,
+                child: Container(
+                  width: double.infinity,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.3),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => context.push('/activities'),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.play_circle_filled_rounded,
+                              color: Colors.white, size: 22),
+                          const SizedBox(width: 10),
+                          Text('Start Learning Session',
+                              style: AppTypography.labelLarge.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // ── Motivational Quote ──
+            SlideTransition(
+              position: _contentSlide,
+              child: FadeTransition(
+                opacity: _contentFade,
+                child: const _MotivationalQuoteCard(),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // ── Next Up ──
+            SlideTransition(
+              position: _contentSlide,
+              child: FadeTransition(
+                opacity: _contentFade,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Next Up',
+                        style: AppTypography.titleLarge
+                            .copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 16),
+                    _NextUpItem(
+                      icon: Icons.menu_book_rounded,
+                      iconColor: AppColors.readingOrange,
+                      title: 'Lesen (Reading)',
+                      subtitle: 'Topic: Der Berliner Mauer',
+                      onTap: () => context.push('/quiz/reading'),
+                    ),
+                    const SizedBox(height: 10),
+                    _NextUpItem(
+                      icon: Icons.mic_rounded,
+                      iconColor: AppColors.speakingTeal,
+                      title: 'Sprechen (Speaking)',
+                      subtitle: "Pronunciation: 'Umlauts'",
+                      onTap: () => context.push('/speaking'),
+                    ),
+                    const SizedBox(height: 10),
+                    _NextUpItem(
+                      icon: Icons.quiz_rounded,
+                      iconColor: AppColors.listeningPurple,
+                      title: 'Grammar Quiz',
+                      subtitle: 'Refining Dative Case usage',
+                      onTap: () => context.push('/quiz/grammar'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ── Weekly Activity Heatmap ──
+            const SizedBox(height: 28),
+            SlideTransition(
+              position: _contentSlide,
+              child: FadeTransition(
+                opacity: _contentFade,
+                child: _WeeklyHeatmap(streak: streak),
+              ),
+            ),
+
+            const SizedBox(height: 32),
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _buildActiveCourseSection(
+      dynamic course, List<CompletedCourseInfo> completedCourses) {
+    if (course != null) {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradient,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.35),
+              blurRadius: 28,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Active Course',
+                    style: AppTypography.labelMedium
+                        .copyWith(color: AppColors.primaryFixedDim)),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(course.level,
+                      style: AppTypography.labelSmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(course.title,
+                style: AppTypography.titleLarge
+                    .copyWith(color: Colors.white)),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: AppProgressBar(
+                    progress: course.progress,
+                    height: 8,
+                    trackColor: Colors.white.withValues(alpha: 0.2),
+                    fillGradient: const LinearGradient(colors: [
+                      AppColors.onTertiaryContainer,
+                      AppColors.tertiaryFixedDim,
+                    ]),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text('${(course.progress * 100).round()}%',
+                    style: AppTypography.labelLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ],
+        ),
+      );
+    } else if (completedCourses.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.15)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.school_rounded,
+                  size: 32, color: Colors.white),
+            ),
+            const SizedBox(height: 16),
+            Text('No active course',
+                style: AppTypography.titleSmall.copyWith(color: Colors.white)),
+            const SizedBox(height: 4),
+            Text('Enroll in a course to start learning!',
+                style: AppTypography.bodySmall
+                    .copyWith(color: Colors.white70)),
+            const SizedBox(height: 16),
+            AppPrimaryButton(
+              label: 'Browse Courses',
+              onPressed: () => context.go('/courses'),
+              isExpanded: false,
+            ),
+          ],
+        ),
+      );
+    }
+    return const SizedBox.shrink();
   }
 
   String _formatXp(int xp) {
     if (xp >= 1000) return '${(xp / 1000).toStringAsFixed(1)}k';
     return '$xp';
+  }
+}
+
+// ─────────────────────────────────────────────
+//  DAILY GOAL RING
+// ─────────────────────────────────────────────
+
+class _DailyGoalCard extends StatelessWidget {
+  final int streak;
+  const _DailyGoalCard({required this.streak});
+
+  @override
+  Widget build(BuildContext context) {
+    // Simulated daily goal progress
+    final completedToday = min(streak % 5 + 1, 5);
+    const totalGoal = 5;
+    final progress = completedToday / totalGoal;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Row(
+        children: [
+          // Circular progress
+          SizedBox(
+            width: 70,
+            height: 70,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: 70,
+                  height: 70,
+                  child: CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 6,
+                    backgroundColor: AppColors.surfaceContainerHigh,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                        AppColors.tertiaryContainer),
+                    strokeCap: StrokeCap.round,
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$completedToday/$totalGoal',
+                      style: AppTypography.titleSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.tertiaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Daily Goal',
+                    style: AppTypography.titleSmall.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    )),
+                const SizedBox(height: 4),
+                Text(
+                  completedToday >= totalGoal
+                      ? 'Awesome! You hit your daily goal 🎉'
+                      : 'Complete ${totalGoal - completedToday} more ${totalGoal - completedToday == 1 ? 'activity' : 'activities'} today',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: Colors.white70,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                // Mini progress bar
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    backgroundColor: AppColors.surfaceContainerHigh,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                        AppColors.tertiaryContainer),
+                    minHeight: 4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  QUICK ACTION CHIP
+// ─────────────────────────────────────────────
+
+class _QuickActionChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const _QuickActionChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: color.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: color, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                label,
+                style: AppTypography.labelMedium.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  MOTIVATIONAL QUOTE CARD
+// ─────────────────────────────────────────────
+
+class _MotivationalQuoteCard extends StatelessWidget {
+  const _MotivationalQuoteCard();
+
+  static const List<Map<String, String>> _quotes = [
+    {
+      'de': 'Übung macht den Meister.',
+      'en': 'Practice makes perfect.',
+    },
+    {
+      'de': 'Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.',
+      'en': 'Those who know nothing of foreign languages know nothing of their own.',
+    },
+    {
+      'de': 'Aller Anfang ist schwer.',
+      'en': 'Every beginning is hard.',
+    },
+    {
+      'de': 'Die Sprache ist der Schlüssel zur Welt.',
+      'en': 'Language is the key to the world.',
+    },
+    {
+      'de': 'Ohne Fleiß kein Preis.',
+      'en': 'No pain, no gain.',
+    },
+    {
+      'de': 'Steter Tropfen höhlt den Stein.',
+      'en': 'Constant dripping wears away the stone.',
+    },
+    {
+      'de': 'Man lernt nie aus.',
+      'en': 'You never stop learning.',
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    // Select quote based on day of year for consistency within a day
+    final dayOfYear = DateTime.now().difference(DateTime(DateTime.now().year)).inDays;
+    final quote = _quotes[dayOfYear % _quotes.length];
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary.withValues(alpha: 0.06),
+            AppColors.tertiaryContainer.withValues(alpha: 0.06),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.format_quote_rounded,
+                    color: AppColors.primary, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Text('Quote of the Day',
+                  style: AppTypography.labelMedium.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  )),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '"${quote['de']}"',
+            style: AppTypography.titleMedium.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontStyle: FontStyle.italic,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            quote['en']!,
+            style: AppTypography.bodySmall.copyWith(
+              color: Colors.white70,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  WEEKLY ACTIVITY HEATMAP
+// ─────────────────────────────────────────────
+
+class _WeeklyHeatmap extends StatelessWidget {
+  final int streak;
+  const _WeeklyHeatmap({required this.streak});
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final today = now.weekday; // 1 = Mon, 7 = Sun
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('This Week',
+                  style: AppTypography.titleSmall.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  )),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.tertiaryContainer.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.local_fire_department_rounded,
+                        color: AppColors.tertiaryContainer, size: 14),
+                    const SizedBox(width: 4),
+                    Text('$streak day streak',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.tertiaryContainer,
+                          fontWeight: FontWeight.w600,
+                        )),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(7, (i) {
+              final dayNum = i + 1;
+              final isToday = dayNum == today;
+              // Days before today within streak count are "active"
+              final isActive = dayNum <= today &&
+                  (today - dayNum) < streak;
+              final isFuture = dayNum > today;
+
+              return Column(
+                children: [
+                  Text(
+                    dayLabels[i],
+                    style: AppTypography.labelSmall.copyWith(
+                      color: isToday
+                          ? AppColors.primary
+                          : Colors.white54,
+                      fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? AppColors.tertiaryContainer
+                          : isFuture
+                              ? AppColors.surfaceContainerHigh
+                              : AppColors.surfaceContainerHigh
+                                  .withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(10),
+                      border: isToday
+                          ? Border.all(color: AppColors.primary, width: 2)
+                          : null,
+                      boxShadow: isActive
+                          ? [
+                              BoxShadow(
+                                color: AppColors.tertiaryContainer
+                                    .withValues(alpha: 0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Center(
+                      child: isActive
+                          ? const Icon(Icons.check_rounded,
+                              color: Colors.white, size: 18)
+                          : isToday
+                              ? Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                )
+                              : null,
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -713,9 +1334,9 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: Colors.white.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -729,11 +1350,11 @@ class _StatCard extends StatelessWidget {
             child: Icon(icon, color: Colors.white, size: 20),
           ),
           const SizedBox(height: 14),
-          Text(label, style: AppTypography.labelSmall),
+          Text(label, style: AppTypography.labelSmall.copyWith(color: Colors.white70)),
           const SizedBox(height: 4),
           Text(value,
               style: AppTypography.titleMedium
-                  .copyWith(fontWeight: FontWeight.w700)),
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
         ],
       ),
     );
@@ -762,7 +1383,7 @@ class _NextUpItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceContainerLowest,
+      color: Colors.white.withValues(alpha: 0.05),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -784,11 +1405,11 @@ class _NextUpItem extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppTypography.titleSmall),
+                    Text(title, style: AppTypography.titleSmall.copyWith(color: Colors.white)),
                     const SizedBox(height: 2),
                     Text(subtitle,
                         style: AppTypography.bodySmall
-                            .copyWith(color: AppColors.onSurfaceVariant)),
+                            .copyWith(color: Colors.white70)),
                   ],
                 ),
               ),
